@@ -10,7 +10,7 @@ import React, {
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
-import { EMPTY_LIFE_OS_STATE } from "@/data/mockData";
+import { EMPTY_LIFE_OS_STATE } from "@/lib/emptyState";
 import { clearSessionWelcomeSeen } from "@/components/onboarding/LaunchWelcomeOverlay";
 import { createClient } from "@/lib/supabase/client";
 import type { Database, LifeOsDomain } from "@/types/database";
@@ -1025,7 +1025,7 @@ export function LifeOsProvider({ children }: { children: React.ReactNode }) {
 
   const toggleTask = useCallback(
     async (id: string): Promise<boolean> => {
-      if (!authUser) return false;
+      if (!ensureWorkspaceReady() || !authUser) return false;
       const existing = state.tasks.find((t) => t.id === id);
       if (!existing) return false;
       setActionError(null);
@@ -1079,7 +1079,7 @@ export function LifeOsProvider({ children }: { children: React.ReactNode }) {
       }
       return true;
     },
-    [authUser, state.tasks]
+    [authUser, ensureWorkspaceReady, state.tasks]
   );
 
   const updateTask = useCallback(
@@ -1099,7 +1099,7 @@ export function LifeOsProvider({ children }: { children: React.ReactNode }) {
         milestoneId?: string | null;
       }
     ): Promise<boolean> => {
-      if (!authUser) return false;
+      if (!ensureWorkspaceReady() || !authUser) return false;
       const existing = state.tasks.find((t) => t.id === id);
       if (!existing) return false;
       const trimmed = patch.title.trim();
@@ -1191,7 +1191,7 @@ export function LifeOsProvider({ children }: { children: React.ReactNode }) {
       }
       return true;
     },
-    [authUser, state.tasks]
+    [authUser, ensureWorkspaceReady, state.tasks]
   );
 
   const deleteTask = useCallback(
@@ -2108,7 +2108,7 @@ export function LifeOsProvider({ children }: { children: React.ReactNode }) {
 
   const toggleHabitLog = useCallback(
     async (habitId: string, dateKey: string): Promise<boolean> => {
-      if (!authUser) return false;
+      if (!ensureWorkspaceReady() || !authUser) return false;
       const toggleKey = `${habitId}:${dateKey}`;
       if (pendingHabitKeysRef.current.has(toggleKey)) return false;
       pendingHabitKeysRef.current.add(toggleKey);
@@ -2172,7 +2172,7 @@ export function LifeOsProvider({ children }: { children: React.ReactNode }) {
         pendingHabitKeysRef.current.delete(toggleKey);
       }
     },
-    [authUser, state.habitLogs]
+    [authUser, ensureWorkspaceReady, state.habitLogs]
   );
 
   // ---------------- Growth: Career ----------------

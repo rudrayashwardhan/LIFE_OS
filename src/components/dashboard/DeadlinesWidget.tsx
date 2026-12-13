@@ -21,7 +21,7 @@ interface DeadlineRow {
 }
 
 export function DeadlinesWidget() {
-  const { state } = useLifeOs();
+  const { state, dataLoading, loadError, refreshProfile } = useLifeOs();
   const clientNow = useClientNow();
 
   const items: DeadlineRow[] = [
@@ -67,7 +67,26 @@ export function DeadlinesWidget() {
       />
 
       <div className="mt-4 space-y-3">
-        {items.length === 0 ? (
+        {dataLoading ? (
+          <div className="rounded-lg border border-[#E8D9CC] bg-[#FAF4EC]/60 px-4 py-8 text-center text-xs text-[#8D7D72]">
+            Checking deadlines...
+          </div>
+        ) : loadError && items.length === 0 ? (
+          <EmptyState
+            icon={<Clock className="h-4 w-4" />}
+            title="Unable to load deadlines"
+            description="Check your connection and retry loading your workspace."
+            action={
+              <button
+                type="button"
+                onClick={() => void refreshProfile()}
+                className="rounded-lg bg-[#B96F56] px-3 py-1.5 text-xs font-medium text-[#FCF9F4]"
+              >
+                Retry
+              </button>
+            }
+          />
+        ) : items.length === 0 ? (
           <EmptyState
             icon={<Clock className="h-4 w-4" />}
             title="No upcoming deadlines"

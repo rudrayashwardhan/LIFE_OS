@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { useLifeOs } from "@/components/providers/LifeOsProvider";
 
 export function GoalProgressWidget() {
-  const { state } = useLifeOs();
+  const { state, dataLoading, loadError, refreshProfile } = useLifeOs();
 
   return (
     <Card className="animate-fade-up flex flex-col p-5">
@@ -31,7 +31,26 @@ export function GoalProgressWidget() {
       />
 
       <div className="mt-4 space-y-3">
-        {state.goals.length === 0 ? (
+        {dataLoading ? (
+          <div className="rounded-lg border border-[#E8D9CC] bg-[#FAF4EC]/60 px-4 py-8 text-center text-xs text-[#8D7D72]">
+            Loading goals...
+          </div>
+        ) : loadError && state.goals.length === 0 ? (
+          <EmptyState
+            icon={<Target className="h-4 w-4" />}
+            title="Unable to load goals"
+            description="Check your connection and retry loading your workspace."
+            action={
+              <button
+                type="button"
+                onClick={() => void refreshProfile()}
+                className="rounded-lg bg-[#B96F56] px-3 py-1.5 text-xs font-medium text-[#FCF9F4]"
+              >
+                Retry
+              </button>
+            }
+          />
+        ) : state.goals.length === 0 ? (
           <EmptyState
             icon={<Target className="h-4 w-4" />}
             title="No goals created yet"

@@ -96,6 +96,12 @@ Visit [http://localhost:3000](http://localhost:3000).
 - `npm run build` — Create and validate the production build
 - `npm run start` — Serve the production build locally
 
+### Deploying to Vercel
+
+1. Import the GitHub repository into Vercel.
+2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to Vercel Environment Variables.
+3. In **Supabase Auth → URL Configuration**, set **Site URL** to your Vercel domain and add `https://your-app.vercel.app/auth/confirm` and `https://your-app.vercel.app/auth/callback` to **Redirect URLs**.
+
 ---
 
 ## Project Structure
@@ -117,8 +123,7 @@ src/
 │   ├── planner/                 # Monthly/Weekly/Daily CalendarPlanner
 │   ├── providers/               # LifeOsProvider (Supabase CRUD, optimistic updates & rollback)
 │   └── ui/                      # Card, Badge, DiaryTaskItem, EmptyState, ProgressBar, SectionHeader
-├── data/                        # Empty workspace baseline state
-├── lib/                         # Date helpers, navigation, design tokens, Supabase clients
+├── lib/                         # Date helpers, empty baseline state, navigation, tokens, Supabase clients
 └── types/                       # Database and domain TypeScript types
 supabase/
 └── migrations/                  # Ordered PostgreSQL & Storage migrations

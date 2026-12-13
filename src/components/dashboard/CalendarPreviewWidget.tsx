@@ -32,7 +32,13 @@ function formatBlockDuration(startsAt: string, endsAt: string): string {
 }
 
 export function CalendarPreviewWidget() {
-  const { state, toggleScheduleBlockStatus } = useLifeOs();
+  const {
+    state,
+    dataLoading,
+    loadError,
+    refreshProfile,
+    toggleScheduleBlockStatus,
+  } = useLifeOs();
   const clientNow = useClientNow();
   const isClient = clientNow !== null;
 
@@ -68,7 +74,26 @@ export function CalendarPreviewWidget() {
       />
 
       <div className="mt-4 space-y-2.5">
-        {visibleBlocks.length === 0 ? (
+        {dataLoading ? (
+          <div className="rounded-lg border border-[#E8D9CC] bg-[#FAF4EC]/60 px-4 py-8 text-center text-xs text-[#8D7D72]">
+            Loading schedule...
+          </div>
+        ) : loadError && state.scheduleBlocks.length === 0 ? (
+          <EmptyState
+            icon={<CalendarClock className="h-4 w-4" />}
+            title="Unable to load schedule"
+            description="Check your connection and retry loading your blocks."
+            action={
+              <button
+                type="button"
+                onClick={() => void refreshProfile()}
+                className="rounded-lg bg-[#B96F56] px-3 py-1.5 text-xs font-medium text-[#FCF9F4]"
+              >
+                Retry
+              </button>
+            }
+          />
+        ) : visibleBlocks.length === 0 ? (
           <EmptyState
             icon={<CalendarClock className="h-4 w-4" />}
             title="No schedule blocks yet"

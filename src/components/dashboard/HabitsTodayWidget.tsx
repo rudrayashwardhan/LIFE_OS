@@ -15,7 +15,8 @@ import {
 import { useClientNow } from "@/lib/useIsClient";
 
 export function HabitsTodayWidget() {
-  const { state, toggleHabitLog } = useLifeOs();
+  const { state, dataLoading, loadError, refreshProfile, toggleHabitLog } =
+    useLifeOs();
   const clientNow = useClientNow();
   const todayKey =
     clientNow !== null ? toLocalDateKey(new Date(clientNow)) : "";
@@ -44,7 +45,26 @@ export function HabitsTodayWidget() {
       />
 
       <div className="mt-4 space-y-2.5">
-        {state.habits.length === 0 ? (
+        {dataLoading ? (
+          <div className="rounded-lg border border-[#E8D9CC] bg-[#FAF4EC]/60 px-4 py-8 text-center text-xs text-[#8D7D72]">
+            Loading habits...
+          </div>
+        ) : loadError && state.habits.length === 0 ? (
+          <EmptyState
+            icon={<Repeat className="h-4 w-4" />}
+            title="Unable to load habits"
+            description="Check your connection and retry loading your routines."
+            action={
+              <button
+                type="button"
+                onClick={() => void refreshProfile()}
+                className="rounded-lg bg-[#B96F56] px-3 py-1.5 text-xs font-medium text-[#FCF9F4]"
+              >
+                Retry
+              </button>
+            }
+          />
+        ) : state.habits.length === 0 ? (
           <EmptyState
             icon={<Repeat className="h-4 w-4" />}
             title="No habits added yet"

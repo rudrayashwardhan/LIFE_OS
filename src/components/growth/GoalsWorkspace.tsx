@@ -25,6 +25,7 @@ const STATUS_BADGE: Record<GoalItem["status"], { label: string; tone: "sage" | "
 function GoalCard({ goal }: { goal: GoalItem }) {
   const {
     state,
+    workspaceReady,
     updateGoal,
     deleteGoal,
     addGoalMilestone,
@@ -189,7 +190,8 @@ function GoalCard({ goal }: { goal: GoalItem }) {
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#B96F56] px-3 py-1 text-xs font-medium text-[#FCF9F4] hover:bg-[#A45D46]"
+              disabled={!workspaceReady}
+              className="rounded-lg bg-[#B96F56] px-3 py-1 text-xs font-medium text-[#FCF9F4] hover:bg-[#A45D46] disabled:opacity-50"
             >
               Save Goal
             </button>
@@ -387,7 +389,8 @@ function GoalCard({ goal }: { goal: GoalItem }) {
           />
           <button
             type="submit"
-            className="rounded-lg border border-[#E8D9CC] bg-[#FCF9F4] px-2.5 py-1.5 text-xs font-medium text-[#413A35] hover:border-[#B96F56]"
+            disabled={!workspaceReady}
+            className="rounded-lg border border-[#E8D9CC] bg-[#FCF9F4] px-2.5 py-1.5 text-xs font-medium text-[#413A35] hover:border-[#B96F56] disabled:opacity-50"
           >
             + Add
           </button>
@@ -439,7 +442,8 @@ function GoalCard({ goal }: { goal: GoalItem }) {
               )}
               <button
                 type="submit"
-                className="rounded-lg bg-[#B96F56] px-3 py-1 text-[11px] font-medium text-[#FCF9F4]"
+                disabled={!workspaceReady}
+                className="rounded-lg bg-[#B96F56] px-3 py-1 text-[11px] font-medium text-[#FCF9F4] disabled:opacity-50"
               >
                 Save Linked Task
               </button>

@@ -69,6 +69,8 @@ export function CalendarPlanner() {
     state,
     dataLoading,
     workspaceReady,
+    loadError,
+    refreshProfile,
     addScheduleBlock,
     updateScheduleBlock,
     toggleScheduleBlockStatus,
@@ -688,6 +690,21 @@ export function CalendarPlanner() {
                 <p className="py-4 text-xs text-[#8D7D72]">
                   Loading schedule...
                 </p>
+              ) : loadError && state.scheduleBlocks.length === 0 ? (
+                <EmptyState
+                  icon={<CalendarIcon className="h-4 w-4" />}
+                  title="Unable to load schedule"
+                  description="Check your connection and retry loading your calendar."
+                  action={
+                    <button
+                      type="button"
+                      onClick={() => void refreshProfile()}
+                      className="rounded-lg bg-[#B96F56] px-3 py-1.5 text-xs font-medium text-[#FCF9F4]"
+                    >
+                      Retry Loading
+                    </button>
+                  }
+                />
               ) : selectedDayBlocks.length === 0 ? (
                 <EmptyState
                   icon={<CalendarIcon className="h-4 w-4" />}

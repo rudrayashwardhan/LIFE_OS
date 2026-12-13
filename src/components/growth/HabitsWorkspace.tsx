@@ -46,7 +46,8 @@ function HabitRow({
   todayKey: string;
   doneDates: Set<string>;
 }) {
-  const { updateHabit, deleteHabit, toggleHabitLog } = useLifeOs();
+  const { workspaceReady, updateHabit, deleteHabit, toggleHabitLog } =
+    useLifeOs();
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -166,7 +167,8 @@ function HabitRow({
           </button>
           <button
             type="submit"
-            className="rounded-lg bg-[#B96F56] px-3 py-1.5 text-xs font-medium text-[#FCF9F4]"
+            disabled={!workspaceReady}
+            className="rounded-lg bg-[#B96F56] px-3 py-1.5 text-xs font-medium text-[#FCF9F4] disabled:opacity-50"
           >
             Save Habit
           </button>
