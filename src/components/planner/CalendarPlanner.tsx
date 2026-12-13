@@ -47,9 +47,8 @@ const BLOCK_TYPES: { value: ScheduleBlockItem["blockType"]; label: string }[] = 
   { value: "personal", label: "Personal" },
 ];
 
-const CATEGORIES: DomainCategory[] = [
+const BASE_CATEGORIES: DomainCategory[] = [
   "Academics",
-  "UPSC",
   "Career",
   "Fitness",
   "Goals",
@@ -67,6 +66,7 @@ function formatShortTime(iso: string): string {
 export function CalendarPlanner() {
   const {
     state,
+    activeTracks,
     dataLoading,
     workspaceReady,
     loadError,
@@ -79,6 +79,19 @@ export function CalendarPlanner() {
     updateTask,
     deleteTask,
   } = useLifeOs();
+
+  const hasUpscTrack = activeTracks.includes("upsc");
+  const availableCategories: DomainCategory[] = hasUpscTrack
+    ? [
+        "Academics",
+        "UPSC",
+        "Career",
+        "Fitness",
+        "Goals",
+        "Explore",
+        "Personal",
+      ]
+    : BASE_CATEGORIES;
 
   const clientNow = useClientNow();
   const todayKey =
@@ -398,7 +411,7 @@ export function CalendarPlanner() {
                 aria-label="Category"
                 className="rounded-lg border border-[#E8D9CC] bg-[#FCF9F4] px-2.5 py-2 text-xs text-[#413A35]"
               >
-                {CATEGORIES.map((c) => (
+                {availableCategories.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
@@ -823,6 +836,7 @@ export function CalendarPlanner() {
                           key={task.id}
                           item={task}
                           goals={state.goals}
+                          allowUpsc={hasUpscTrack}
                           onToggle={toggleTask}
                           onUpdate={updateTask}
                           onDelete={deleteTask}

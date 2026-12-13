@@ -5,9 +5,13 @@ import { useRouter } from "next/navigation";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { AuthCardShell } from "@/components/auth/AuthCardShell";
 import { markSessionWelcomeSeen } from "@/components/onboarding/LaunchWelcomeOverlay";
-import { OnboardingTutorial } from "@/components/onboarding/OnboardingTutorial";
+import {
+  OnboardingTutorial,
+  type OnboardingCompletionPayload,
+} from "@/components/onboarding/OnboardingTutorial";
 import { useLifeOs } from "@/components/providers/LifeOsProvider";
 import { createClient } from "@/lib/supabase/client";
+import { normalizeTrackIds, type TrackId } from "@/lib/tracks";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -18,6 +22,8 @@ export default function OnboardingPage() {
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
+  const [selectedTracks, setSelectedTracks] = useState<TrackId[]>([]);
+  const [customTrackLabel, setCustomTrackLabel] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -36,7 +42,9 @@ export default function OnboardingPage() {
 
         const { data: profile } = await supabase
           .from("profiles")
-          .select("onboarding_completed")
+          .select(
+            "onboarding_completed, selected_tracks, custom_track_label"
+          )
           .eq("id", user.id)
           .single();
 
@@ -48,6 +56,8 @@ export default function OnboardingPage() {
 
         if (active) {
           setUserId(user.id);
+          setSelectedTracks(normalizeTrackIds(profile?.selected_tracks));
+          setCustomTrackLabel(profile?.custom_track_label ?? "");
           setLoadingProfile(false);
         }
       } catch {
@@ -64,7 +74,7 @@ export default function OnboardingPage() {
     };
   }, [router]);
 
-  async function handleComplete(skipped: boolean) {
+  async function handleComplete(payload: OnboardingCompletionPayload) {
     if (!userId) return;
     setErrorMessage(null);
     setSaving(true);
@@ -73,8 +83,13 @@ export default function OnboardingPage() {
       const { error } = await supabase
         .from("profiles")
         .update({
+          selected_tracks: payload.selectedTracks,
+          custom_track_label: payload.selectedTracks.includes("custom")
+            ? payload.customTrackLabel.trim() || null
+            : null,
+          tracks_configured: payload.tracksConfigured,
           onboarding_completed: true,
-          onboarding_skipped: skipped,
+          onboarding_skipped: payload.skippedTutorial,
           welcome_seen_at: new Date().toISOString(),
         })
         .eq("id", userId);
@@ -111,6 +126,10 @@ export default function OnboardingPage() {
       saving={saving}
       errorMessage={errorMessage}
       step={currentStep}
+      selectedTracks={selectedTracks}
+      customTrackLabel={customTrackLabel}
+      onTracksChange={setSelectedTracks}
+      onCustomTrackLabelChange={setCustomTrackLabel}
       onStepChange={setCurrentStep}
       onComplete={handleComplete}
     />
@@ -130,11 +149,11 @@ export default function OnboardingPage() {
     );
   }
 
-  // Steps 1–5 guide inside the warm editorial paper shell
+  // Steps 1–6 guide inside the warm editorial paper shell
   return (
     <AuthCardShell
       title="Getting Started"
-      subtitle="A quick tour of your four LIFE OS sections"
+      subtitle="Personalize your LIFE OS tracks and workspace"
     >
       {tutorial}
     </AuthCardShell>

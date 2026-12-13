@@ -17,11 +17,10 @@ import type {
   PriorityTask,
 } from "@/types/life-os";
 
-const CATEGORIES: DomainCategory[] = [
+const BASE_CATEGORIES: DomainCategory[] = [
   "Personal",
   "Academics",
   "Career",
-  "UPSC",
   "Fitness",
   "Goals",
   "Explore",
@@ -44,6 +43,7 @@ export interface DiaryTaskUpdatePatch {
 interface DiaryTaskItemProps {
   item: PriorityTask;
   goals?: GoalItem[];
+  allowUpsc?: boolean;
   onToggle: (id: string) => Promise<boolean> | void;
   onUpdate: (id: string, patch: DiaryTaskUpdatePatch) => Promise<boolean> | void;
   onDelete: (id: string) => Promise<boolean> | void;
@@ -52,10 +52,23 @@ interface DiaryTaskItemProps {
 export function DiaryTaskItem({
   item,
   goals = [],
+  allowUpsc = false,
   onToggle,
   onUpdate,
   onDelete,
 }: DiaryTaskItemProps) {
+  const categoryOptions: DomainCategory[] =
+    allowUpsc || item.category === "UPSC"
+      ? [
+          "Personal",
+          "Academics",
+          "Career",
+          "UPSC",
+          "Fitness",
+          "Goals",
+          "Explore",
+        ]
+      : BASE_CATEGORIES;
   const clientNow = useClientNow();
   const [isEditing, setIsEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -187,7 +200,7 @@ export function DiaryTaskItem({
               aria-label="Edit category"
               className="rounded-lg border border-[#E8D9CC] bg-[#FCF9F4] px-2.5 py-1.5 text-xs text-[#413A35] focus:border-[#B96F56] focus:outline-none"
             >
-              {CATEGORIES.map((cat) => (
+              {categoryOptions.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
                 </option>

@@ -13,6 +13,11 @@ import { useRouter } from "next/navigation";
 import { EMPTY_LIFE_OS_STATE } from "@/lib/emptyState";
 import { clearSessionWelcomeSeen } from "@/components/onboarding/LaunchWelcomeOverlay";
 import { createClient } from "@/lib/supabase/client";
+import {
+  getActiveTrackIds,
+  normalizeTrackIds,
+  type TrackId,
+} from "@/lib/tracks";
 import type { Database, LifeOsDomain } from "@/types/database";
 import {
   categoryToDomain,
@@ -46,6 +51,7 @@ export interface AuthenticatedUserInfo {
 
 interface LifeOsContextValue {
   state: LifeOsState;
+  activeTracks: TrackId[];
   authUser: AuthenticatedUserInfo | null;
   profileLoading: boolean;
   dataLoading: boolean;
@@ -456,7 +462,7 @@ export function LifeOsProvider({ children }: { children: React.ReactNode }) {
         supabase
           .from("profiles")
           .select(
-            "full_name, role_title, university_name, daily_focus_target_hours, focus_mode_default, morning_briefing, smart_deadline_alerts, onboarding_completed, onboarding_skipped"
+            "full_name, role_title, university_name, daily_focus_target_hours, focus_mode_default, morning_briefing, smart_deadline_alerts, selected_tracks, paused_tracks, custom_track_label, tracks_configured, onboarding_completed, onboarding_skipped"
           )
           .eq("id", user.id)
           .single(),
@@ -634,6 +640,10 @@ export function LifeOsProvider({ children }: { children: React.ReactNode }) {
               focusModeDefault: profile?.focus_mode_default ?? false,
               morningBriefing: profile?.morning_briefing ?? true,
               smartDeadlineAlerts: profile?.smart_deadline_alerts ?? true,
+              selectedTracks: normalizeTrackIds(profile?.selected_tracks),
+              pausedTracks: normalizeTrackIds(profile?.paused_tracks),
+              customTrackLabel: profile?.custom_track_label ?? "",
+              tracksConfigured: Boolean(profile?.tracks_configured),
               onboardingCompleted: profile?.onboarding_completed ?? false,
               onboardingSkipped: profile?.onboarding_skipped ?? false,
             },
@@ -937,6 +947,19 @@ export function LifeOsProvider({ children }: { children: React.ReactNode }) {
       }
       if (typeof partial.smartDeadlineAlerts === "boolean") {
         dbPatch.smart_deadline_alerts = partial.smartDeadlineAlerts;
+      }
+      if (Array.isArray(partial.selectedTracks)) {
+        dbPatch.selected_tracks = partial.selectedTracks;
+        dbPatch.tracks_configured = true;
+      }
+      if (Array.isArray(partial.pausedTracks)) {
+        dbPatch.paused_tracks = partial.pausedTracks;
+      }
+      if (typeof partial.customTrackLabel === "string") {
+        dbPatch.custom_track_label = partial.customTrackLabel.trim() || null;
+      }
+      if (typeof partial.tracksConfigured === "boolean") {
+        dbPatch.tracks_configured = partial.tracksConfigured;
       }
 
       if (Object.keys(dbPatch).length === 0) return true;
@@ -2687,9 +2710,19 @@ export function LifeOsProvider({ children }: { children: React.ReactNode }) {
     [authUser]
   );
 
+  const activeTracks = useMemo(
+    () =>
+      getActiveTrackIds(
+        state.settings.selectedTracks,
+        state.settings.pausedTracks
+      ),
+    [state.settings.pausedTracks, state.settings.selectedTracks]
+  );
+
   const value = useMemo<LifeOsContextValue>(
     () => ({
       state,
+      activeTracks,
       authUser,
       profileLoading,
       dataLoading,
@@ -2744,6 +2777,7 @@ export function LifeOsProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       state,
+      activeTracks,
       authUser,
       profileLoading,
       dataLoading,

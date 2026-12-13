@@ -2,9 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { BookOpenText, LogOut, Settings, X } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { BookOpenText, LogOut, Settings, SlidersHorizontal, X } from "lucide-react";
 import { NAV_ITEMS } from "@/lib/navigation";
+import { getTrackDefinition, getTrackDisplayLabel } from "@/lib/tracks";
 import { useLifeOs } from "@/components/providers/LifeOsProvider";
 
 interface SidebarProps {
@@ -14,7 +15,12 @@ interface SidebarProps {
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const { state, authUser, profileLoading, signOut } = useLifeOs();
+  const searchParams = useSearchParams();
+  const { state, activeTracks, authUser, profileLoading, signOut } =
+    useLifeOs();
+
+  const currentTab = searchParams.get("tab") ?? "";
+  const currentTrackParam = searchParams.get("track") ?? "";
 
   const displayName = profileLoading ? "Loading..." : state.settings.name;
   const displaySub =
@@ -108,6 +114,86 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             );
           })}
         </nav>
+
+        {/* Personalized Active Tracks */}
+        <div className="mt-6">
+          <div className="flex items-center justify-between px-2 pb-2">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8D7D72]">
+              My Tracks
+            </p>
+            <Link
+              href="/settings#tracks"
+              onClick={onNavigate}
+              className="text-[11px] text-[#8D7D72] hover:text-[#B96F56]"
+            >
+              Edit
+            </Link>
+          </div>
+
+          {activeTracks.length === 0 ? (
+            <Link
+              href="/settings#tracks"
+              onClick={onNavigate}
+              className="flex items-center gap-2 rounded-lg border border-dashed border-[#D9C5B4] bg-[#FAF4EC]/60 px-3 py-2 text-xs text-[#6E6056] transition-colors hover:border-[#B96F56] hover:text-[#413A35]"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#B96F56]" />
+              <span>Choose focus tracks</span>
+            </Link>
+          ) : (
+            <nav className="space-y-1" aria-label="Selected Focus Tracks">
+              {activeTracks.map((trackId) => {
+                const def = getTrackDefinition(trackId);
+                const label = getTrackDisplayLabel(
+                  trackId,
+                  state.settings.customTrackLabel
+                );
+                const Icon = def.icon;
+
+                let isTrackActive = false;
+                if (trackId === "upsc") {
+                  isTrackActive =
+                    pathname === "/planner" && currentTab === "upsc";
+                } else if (trackId === "mba" || trackId === "gate") {
+                  isTrackActive =
+                    pathname === "/planner" &&
+                    currentTab === "prep" &&
+                    currentTrackParam === trackId;
+                } else if (trackId === "placements") {
+                  isTrackActive =
+                    pathname === "/growth" && currentTab === "career";
+                } else {
+                  isTrackActive =
+                    pathname === "/growth" &&
+                    (currentTab === "" || currentTab === "goals");
+                }
+
+                return (
+                  <Link
+                    key={trackId}
+                    href={def.href}
+                    onClick={onNavigate}
+                    className={[
+                      "group relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors duration-150",
+                      isTrackActive
+                        ? "bg-[#F4D9C9]/65 text-[#413A35]"
+                        : "text-[#6E6056] hover:bg-[#FAF4EC] hover:text-[#413A35]",
+                    ].join(" ")}
+                  >
+                    <Icon
+                      className={[
+                        "h-3.5 w-3.5 shrink-0",
+                        isTrackActive
+                          ? "text-[#B96F56]"
+                          : "text-[#8D7D72] group-hover:text-[#413A35]",
+                      ].join(" ")}
+                    />
+                    <span className="truncate">{label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
+        </div>
       </div>
 
       {/* User Session & Account Footer */}

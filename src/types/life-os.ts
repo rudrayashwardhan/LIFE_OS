@@ -1,4 +1,5 @@
 import type { LifeOsDomain } from "@/types/database";
+import type { TrackId } from "@/lib/tracks";
 
 export type DomainCategory =
   | "Academics"
@@ -264,6 +265,10 @@ export interface UserSettings {
   focusModeDefault: boolean;
   morningBriefing: boolean;
   smartDeadlineAlerts: boolean;
+  selectedTracks: TrackId[];
+  pausedTracks: TrackId[];
+  customTrackLabel: string;
+  tracksConfigured: boolean;
   onboardingCompleted: boolean;
   onboardingSkipped: boolean;
 }

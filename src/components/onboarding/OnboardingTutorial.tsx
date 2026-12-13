@@ -10,86 +10,117 @@ import {
   Feather,
   Sparkles,
   Sun,
+  Target,
 } from "lucide-react";
 import { WelcomeEmblem3D } from "@/components/onboarding/WelcomeEmblem3D";
+import { TRACK_DEFINITIONS, type TrackId } from "@/lib/tracks";
+
+export interface OnboardingCompletionPayload {
+  skippedTutorial: boolean;
+  selectedTracks: TrackId[];
+  customTrackLabel: string;
+  tracksConfigured: boolean;
+}
 
 interface OnboardingTutorialProps {
   saving: boolean;
   errorMessage: string | null;
   step: number;
+  selectedTracks: TrackId[];
+  customTrackLabel: string;
+  onTracksChange: (tracks: TrackId[]) => void;
+  onCustomTrackLabelChange: (label: string) => void;
   onStepChange: (step: number) => void;
-  onComplete: (skipped: boolean) => Promise<void>;
+  onComplete: (payload: OnboardingCompletionPayload) => Promise<void>;
 }
 
-const TOTAL_STEPS = 5;
+const TOTAL_STEPS = 6;
 
-const TUTORIAL_STEPS = [
+const STEP_COPY: Record<
+  number,
   {
-    number: 1,
+    badge: string;
+    title: string;
+    icon: React.ComponentType<{ className?: string }>;
+    description: string;
+    detail: string;
+    highlights: string[];
+  }
+> = {
+  1: {
     badge: "Introduction",
     title: "Welcome to LIFE OS",
     icon: Feather,
     description:
       "LIFE OS is your calm personal space to organise responsibilities, build meaningful habits, and make steady progress towards long-term goals.",
     detail:
-      "Everything in the workspace is organised into four quiet sections — Today, Planner, Growth, and AI Companion — so nothing feels cluttered or rushed.",
+      "Everything in the workspace is organised into three focused core sections — Today, Planner, and Growth — plus any specialized tracks you choose.",
     highlights: [
       "Starts completely blank — only your real priorities and plans",
       "Warm, paper-inspired interface built for daily focus",
     ],
   },
-  {
-    number: 2,
+  3: {
     badge: "Daily Focus",
     title: "Today",
     icon: Sun,
     description:
-      "Your daily overview brings together today's priorities, scheduled blocks, and upcoming deadlines in one place.",
+      "Your daily overview brings together today's priorities, scheduled blocks, habits, and upcoming deadlines in one place.",
     detail:
       "Open Today each morning to see what matters right now without digging through long lists or distracting metrics.",
     highlights: [
-      "Today's Priorities for your key tasks of the day",
-      "Daily Schedule & Upcoming Deadlines surfaced at a glance",
+      "Today's Ledger for your key tasks and diary strike-throughs",
+      "Daily Schedule, Habits & Upcoming Deadlines surfaced at a glance",
     ],
   },
-  {
-    number: 3,
+  4: {
     badge: "Schedules & Deadlines",
     title: "Planner",
     icon: CalendarRange,
     description:
-      "Organise upcoming tasks, time-blocked schedules, coursework deadlines, exam dates, and important milestones cleanly.",
+      "Organise upcoming tasks, time-blocked schedules, coursework deadlines, exam dates, and your active preparation tracks cleanly.",
     detail:
-      "Switch between your Schedule & Calendar, Academics term view, and dedicated UPSC Track whenever you need deeper structure.",
+      "Switch smoothly between Monthly, Weekly, and Daily calendar views alongside Academics or any exam track you enabled.",
     highlights: [
       "Time-block deep work, classes, and revision sessions",
       "Track semesters, subjects, assignments, and exam dates",
     ],
   },
-  {
-    number: 4,
+  5: {
     badge: "Long-Term Progress",
     title: "Growth",
     icon: Compass,
     description:
       "Manage academic, personal, and career development alongside your physical wellbeing and long-term ambitions.",
     detail:
-      "Break major goals into milestones, track internships and skills, log training sessions, and keep notes on opportunities worth exploring.",
+      "Break major goals into milestones, build daily or selected-day habits, and manage your selected career or growth tracks.",
     highlights: [
       "Goals & Milestones that update your progress automatically",
-      "Career pipeline, Health & Fitness logs, and Explore notes",
+      "Habit streaks and tailored career or personal development tools",
     ],
   },
-] as const;
+};
 
 export function OnboardingTutorial({
   saving,
   errorMessage,
   step,
+  selectedTracks,
+  customTrackLabel,
+  onTracksChange,
+  onCustomTrackLabelChange,
   onStepChange,
   onComplete,
 }: OnboardingTutorialProps) {
-  // Step 0 = Stage 2 Welcome Stage (3D emblem + quote); Steps 1..5 = Stage 3 Tutorial
+  function toggleTrack(id: TrackId) {
+    if (selectedTracks.includes(id)) {
+      onTracksChange(selectedTracks.filter((item) => item !== id));
+    } else {
+      onTracksChange([...selectedTracks, id]);
+    }
+  }
+
+  // Step 0 = Stage 2 Welcome Stage (3D emblem + quote); Steps 1..6 = Tutorial
   if (step === 0) {
     return (
       <div className="mx-auto flex w-full max-w-xl flex-col items-center space-y-7 text-center">
@@ -126,7 +157,14 @@ export function OnboardingTutorial({
           <button
             type="button"
             disabled={saving}
-            onClick={() => void onComplete(true)}
+            onClick={() =>
+              void onComplete({
+                skippedTutorial: true,
+                selectedTracks: [],
+                customTrackLabel: "",
+                tracksConfigured: false,
+              })
+            }
             className="rounded-lg px-3 py-1.5 text-xs font-medium text-[#8D7D72] transition-colors hover:text-[#413A35] disabled:opacity-60"
           >
             {saving ? "Opening workspace..." : "Skip Tutorial"}
@@ -136,7 +174,7 @@ export function OnboardingTutorial({
     );
   }
 
-  const currentStepData = TUTORIAL_STEPS.find((item) => item.number === step);
+  const stepData = STEP_COPY[step];
   const progressPct = Math.round((step / TOTAL_STEPS) * 100);
 
   return (
@@ -171,14 +209,20 @@ export function OnboardingTutorial({
           <button
             type="button"
             disabled={saving}
-            onClick={() => void onComplete(true)}
+            onClick={() =>
+              void onComplete({
+                skippedTutorial: true,
+                selectedTracks,
+                customTrackLabel,
+                tracksConfigured: selectedTracks.length > 0,
+              })
+            }
             className="text-xs font-medium text-[#8D7D72] transition-colors hover:text-[#413A35] disabled:opacity-60"
           >
             Skip Tutorial
           </button>
         </div>
 
-        {/* Thin continuous warm progress track */}
         <div
           className="h-1 w-full overflow-hidden rounded-full bg-[#EFE4D9]"
           role="progressbar"
@@ -203,34 +247,142 @@ export function OnboardingTutorial({
         </div>
       ) : null}
 
-      {/* Steps 1 to 4 */}
-      {currentStepData ? (
+      {/* Step 2: Personalized Focus Tracks */}
+      {step === 2 ? (
         <div key={step} className="space-y-4 animate-fade-up">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E8D9CC] bg-[#F4D9C9]/65 text-[#B96F56]">
-              <currentStepData.icon className="h-4.5 w-4.5" />
+              <Target className="h-4.5 w-4.5" />
             </div>
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8D7D72]">
-                {currentStepData.badge}
+                Personalize Your Workspace
               </p>
               <h2 className="font-editorial mt-0.5 text-2xl font-medium text-[#413A35]">
-                {currentStepData.title}
+                What are you working towards?
+              </h2>
+            </div>
+          </div>
+
+          <p className="text-xs leading-relaxed text-[#6E6056]">
+            Select one or more focus tracks to tailor your navigation and
+            planning tools, or skip this step and configure tracks anytime in
+            Settings.
+          </p>
+
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {TRACK_DEFINITIONS.map((track) => {
+              const Icon = track.icon;
+              const isSelected = selectedTracks.includes(track.id);
+              return (
+                <button
+                  key={track.id}
+                  type="button"
+                  onClick={() => toggleTrack(track.id)}
+                  aria-pressed={isSelected}
+                  className={[
+                    "flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors",
+                    isSelected
+                      ? "border-[#B96F56] bg-[#F4D9C9]/55 text-[#413A35]"
+                      : "border-[#E8D9CC] bg-[#FAF4EC]/70 text-[#413A35] hover:border-[#D9C5B4]",
+                  ].join(" ")}
+                >
+                  <span
+                    className={[
+                      "mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded border transition-colors",
+                      isSelected
+                        ? "border-[#B96F56] bg-[#B96F56] text-[#FCF9F4]"
+                        : "border-[#C7B3A3] bg-[#FCF9F4]",
+                    ].join(" ")}
+                  >
+                    {isSelected ? (
+                      <Check className="h-3 w-3" strokeWidth={2.5} />
+                    ) : null}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <Icon className="h-3.5 w-3.5 shrink-0 text-[#B96F56]" />
+                      <span className="text-xs font-semibold text-[#413A35]">
+                        {track.label}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] leading-snug text-[#8D7D72]">
+                      {track.description}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedTracks.includes("custom") ? (
+            <div>
+              <label
+                htmlFor="ob-custom-track"
+                className="block text-xs font-medium text-[#413A35]"
+              >
+                Custom Goal Title
+              </label>
+              <input
+                id="ob-custom-track"
+                type="text"
+                value={customTrackLabel}
+                onChange={(e) => onCustomTrackLabelChange(e.target.value)}
+                placeholder="e.g., Design Portfolio, CFA Level 1, Marathon Prep"
+                className="mt-1 w-full rounded-lg border border-[#D9C5B4] bg-[#FCF9F4] px-3 py-2 text-xs text-[#413A35] placeholder:text-[#A5968A] focus:border-[#B96F56] focus:outline-none"
+              />
+            </div>
+          ) : null}
+
+          <div className="flex items-center justify-between pt-1">
+            <span className="font-mono text-[11px] text-[#8D7D72]">
+              {selectedTracks.length === 0
+                ? "No specialized tracks selected"
+                : `${selectedTracks.length} selected`}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                onTracksChange([]);
+                onCustomTrackLabelChange("");
+                onStepChange(3);
+              }}
+              className="text-xs font-medium text-[#8D7D72] hover:text-[#413A35] hover:underline"
+            >
+              Skip this step →
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Steps 1, 3, 4, 5 */}
+      {stepData ? (
+        <div key={step} className="space-y-4 animate-fade-up">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E8D9CC] bg-[#F4D9C9]/65 text-[#B96F56]">
+              <stepData.icon className="h-4.5 w-4.5" />
+            </div>
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8D7D72]">
+                {stepData.badge}
+              </p>
+              <h2 className="font-editorial mt-0.5 text-2xl font-medium text-[#413A35]">
+                {stepData.title}
               </h2>
             </div>
           </div>
 
           <p className="text-sm leading-relaxed text-[#413A35]">
-            {currentStepData.description}
+            {stepData.description}
           </p>
 
           <p className="text-xs leading-relaxed text-[#6E6056]">
-            {currentStepData.detail}
+            {stepData.detail}
           </p>
 
           <div className="rounded-lg border border-[#E8D9CC] bg-[#FAF4EC] p-3.5">
             <ul className="space-y-2">
-              {currentStepData.highlights.map((point) => (
+              {stepData.highlights.map((point) => (
                 <li
                   key={point}
                   className="flex items-start gap-2 text-xs text-[#413A35]"
@@ -244,8 +396,8 @@ export function OnboardingTutorial({
         </div>
       ) : null}
 
-      {/* Step 5 — AI Companion (honest distinction between live vs. future capabilities) */}
-      {step === 5 ? (
+      {/* Step 6 — AI Companion */}
+      {step === 6 ? (
         <div key={step} className="space-y-4 animate-fade-up">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E8D9CC] bg-[#F4D9C9]/65 text-[#B96F56]">
@@ -317,7 +469,14 @@ export function OnboardingTutorial({
           <button
             type="button"
             disabled={saving}
-            onClick={() => void onComplete(false)}
+            onClick={() =>
+              void onComplete({
+                skippedTutorial: false,
+                selectedTracks,
+                customTrackLabel,
+                tracksConfigured: true,
+              })
+            }
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#B96F56] px-4 py-2 text-xs font-medium text-[#FCF9F4] transition-colors hover:bg-[#A45D46] disabled:opacity-60"
           >
             <Check className="h-3.5 w-3.5" />

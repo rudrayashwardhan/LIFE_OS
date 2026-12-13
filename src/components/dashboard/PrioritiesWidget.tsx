@@ -17,11 +17,10 @@ import {
 import { useClientNow } from "@/lib/useIsClient";
 import type { DomainCategory, PriorityLevel, PriorityTask } from "@/types/life-os";
 
-const CATEGORIES: DomainCategory[] = [
+const BASE_CATEGORIES: DomainCategory[] = [
   "Personal",
   "Academics",
   "Career",
-  "UPSC",
   "Fitness",
   "Goals",
   "Explore",
@@ -57,6 +56,7 @@ function sortTasks(items: PriorityTask[], sortBy: TaskSort): PriorityTask[] {
 export function PrioritiesWidget() {
   const {
     state,
+    activeTracks,
     dataLoading,
     workspaceReady,
     loadError,
@@ -66,6 +66,10 @@ export function PrioritiesWidget() {
     updateTask,
     deleteTask,
   } = useLifeOs();
+  const hasUpscTrack = activeTracks.includes("upsc");
+  const availableCategories: DomainCategory[] = hasUpscTrack
+    ? ["Personal", "Academics", "Career", "UPSC", "Fitness", "Goals", "Explore"]
+    : BASE_CATEGORIES;
   const clientNow = useClientNow();
   const todayKey =
     clientNow !== null ? toLocalDateKey(new Date(clientNow)) : "";
@@ -273,7 +277,7 @@ export function PrioritiesWidget() {
               aria-label="Category"
               className="rounded-lg border border-[#E8D9CC] bg-[#FCF9F4] px-2.5 py-1.5 text-xs text-[#413A35] focus:border-[#B96F56] focus:outline-none"
             >
-              {CATEGORIES.map((cat) => (
+              {availableCategories.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
                 </option>
@@ -450,6 +454,7 @@ export function PrioritiesWidget() {
                     key={item.id}
                     item={item}
                     goals={state.goals}
+                    allowUpsc={hasUpscTrack}
                     onToggle={toggleTask}
                     onUpdate={updateTask}
                     onDelete={deleteTask}

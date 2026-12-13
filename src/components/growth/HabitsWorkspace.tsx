@@ -27,12 +27,11 @@ const DAY_LABELS = [
   { day: 0, short: "S", name: "Sun" },
 ];
 
-const HABIT_CATEGORIES: DomainCategory[] = [
+const BASE_HABIT_CATEGORIES: DomainCategory[] = [
   "Personal",
   "Fitness",
   "Academics",
   "Career",
-  "UPSC",
 ];
 
 function HabitRow({
@@ -46,8 +45,13 @@ function HabitRow({
   todayKey: string;
   doneDates: Set<string>;
 }) {
-  const { workspaceReady, updateHabit, deleteHabit, toggleHabitLog } =
+  const { activeTracks, workspaceReady, updateHabit, deleteHabit, toggleHabitLog } =
     useLifeOs();
+  const hasUpsc = activeTracks.includes("upsc");
+  const habitCategoryOptions: DomainCategory[] =
+    hasUpsc || habit.category === "UPSC"
+      ? ["Personal", "Fitness", "Academics", "Career", "UPSC"]
+      : BASE_HABIT_CATEGORIES;
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -112,7 +116,7 @@ function HabitRow({
             aria-label="Edit habit category"
             className="rounded-lg border border-[#E8D9CC] bg-[#FCF9F4] px-2.5 py-2 text-xs text-[#413A35]"
           >
-            {HABIT_CATEGORIES.map((c) => (
+            {habitCategoryOptions.map((c) => (
               <option key={c} value={c}>
                 {c}
               </option>
@@ -294,12 +298,17 @@ function HabitRow({
 export function HabitsWorkspace() {
   const {
     state,
+    activeTracks,
     dataLoading,
     workspaceReady,
     loadError,
     refreshProfile,
     addHabit,
   } = useLifeOs();
+  const hasUpsc = activeTracks.includes("upsc");
+  const habitCategoryOptions: DomainCategory[] = hasUpsc
+    ? ["Personal", "Fitness", "Academics", "Career", "UPSC"]
+    : BASE_HABIT_CATEGORIES;
   const clientNow = useClientNow();
   const todayKey =
     clientNow !== null ? toLocalDateKey(new Date(clientNow)) : "2026-12-12";
@@ -373,7 +382,7 @@ export function HabitsWorkspace() {
               aria-label="Habit category"
               className="rounded-lg border border-[#E8D9CC] bg-[#FCF9F4] px-3 py-2 text-xs text-[#413A35]"
             >
-              {HABIT_CATEGORIES.map((c) => (
+              {habitCategoryOptions.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>

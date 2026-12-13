@@ -77,6 +77,10 @@ export interface Database {
           morning_briefing: boolean;
           smart_deadline_alerts: boolean;
           ai_context_summary: string | null;
+          selected_tracks: string[];
+          paused_tracks: string[];
+          custom_track_label: string | null;
+          tracks_configured: boolean;
           onboarding_completed: boolean;
           onboarding_skipped: boolean;
           welcome_seen_at: string | null;
@@ -93,6 +97,10 @@ export interface Database {
           morning_briefing?: boolean;
           smart_deadline_alerts?: boolean;
           ai_context_summary?: string | null;
+          selected_tracks?: string[];
+          paused_tracks?: string[];
+          custom_track_label?: string | null;
+          tracks_configured?: boolean;
           onboarding_completed?: boolean;
           onboarding_skipped?: boolean;
           welcome_seen_at?: string | null;
@@ -106,6 +114,10 @@ export interface Database {
           morning_briefing?: boolean;
           smart_deadline_alerts?: boolean;
           ai_context_summary?: string | null;
+          selected_tracks?: string[];
+          paused_tracks?: string[];
+          custom_track_label?: string | null;
+          tracks_configured?: boolean;
           onboarding_completed?: boolean;
           onboarding_skipped?: boolean;
           welcome_seen_at?: string | null;

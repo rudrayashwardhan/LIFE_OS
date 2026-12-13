@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Suspense, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Briefcase,
@@ -23,6 +24,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { GoalsWorkspace } from "@/components/growth/GoalsWorkspace";
 import { HabitsWorkspace } from "@/components/growth/HabitsWorkspace";
 import { useLifeOs } from "@/components/providers/LifeOsProvider";
+import { getTrackDisplayLabel } from "@/lib/tracks";
 import type {
   CareerApplicationItem,
   ExploreEntryItem,
@@ -62,6 +64,7 @@ function GrowthWorkspaceInner() {
 
   const {
     state,
+    activeTracks,
     addCareerApplication,
     updateApplicationStage,
     deleteCareerApplication,
@@ -223,6 +226,22 @@ function GrowthWorkspaceInner() {
               Tend to your long-term goals, career applications, physical
               wellbeing, and curated horizons.
             </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              {activeTracks.length > 0 ? (
+                activeTracks.map((tid) => (
+                  <Badge key={tid} tone="peach">
+                    {getTrackDisplayLabel(tid, state.settings.customTrackLabel)}
+                  </Badge>
+                ))
+              ) : (
+                <Link
+                  href="/settings#tracks"
+                  className="text-xs font-medium text-[#B96F56] hover:underline"
+                >
+                  Choose focus tracks in Settings →
+                </Link>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -259,7 +278,13 @@ function GrowthWorkspaceInner() {
             [
               { id: "goals", label: "Goals & Milestones", icon: Target },
               { id: "habits", label: "Habits", icon: Repeat },
-              { id: "career", label: "Career & Skills", icon: Briefcase },
+              {
+                id: "career",
+                label: activeTracks.includes("placements")
+                  ? "Placements & Internships"
+                  : "Career & Skills",
+                icon: Briefcase,
+              },
               { id: "wellness", label: "Health & Fitness", icon: Dumbbell },
               { id: "explore", label: "Explore & Travel", icon: Compass },
             ] as const
